@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pulso Comercial | Plataforma de Gestión PyME</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="env-default">
+
+  <!-- Barra Superior Azul Marino -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">PC</div>
+      <div>
+        <h1>Pulso Comercial</h1>
+        <span class="system-status" id="systemStatus">● Sistema sincronizado</span>
+      </div>
+    </div>
+
+    <div class="role-switcher" role="group" aria-label="Seleccionar perfil de usuario">
+      <button class="role-btn active" data-role="vendedor">Vendedor</button>
+      <button class="role-btn" data-role="cliente">Cliente</button>
+      <button class="role-btn" data-role="operativo">Operativo</button>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <!-- Barra Lateral (Desktop) / Barra Inferior Azul Marino (Mobile) -->
+    <nav class="main-nav" id="mainNav" aria-label="Navegación principal">
+      <!-- Se renderiza dinámicamente (4 apartados por rol; en Cliente incluye Carta y Ajustes) -->
+    </nav>
+
+    <!-- Contenedor Principal de Vistas -->
+    <main class="content-area">
+
+      <!-- =========================================================
+           SEGMENTO 1: VENDEDOR (4 APARTADOS)
+           ========================================================= -->
+
+      <!-- Vendedor 1: Clientes con Historial Desplegable (Según Boceto Pantalla 1) -->
+      <section id="vendedor-directorio" class="tab-panel active" data-role-panel="vendedor">
+        <div class="panel-header">
+          <div>
+            <h2>Clientes:</h2>
+            <p class="subtitle">Selecciona un cliente o despliega su historial rápido.</p>
+          </div>
+          <span class="badge badge-accent" id="vendedorEnvIndicator">Modo: Estándar</span>
+        </div>
+
+        <!-- Clasificación Múltiple -->
+        <div class="filter-bar card">
+          <div class="search-input-wrap">
+            <input type="search" id="searchContacto" placeholder="Buscar cliente o contacto..." aria-label="Buscar contacto" />
+            <span class="search-icon">🔍</span>
+          </div>
+          <select id="filterTipo" aria-label="Filtrar por estado">
+            <option value="todos">Estado: Todos</option>
+            <option value="Cliente Activo">Cliente Activo</option>
+            <option value="Contacto Prospecto">Contacto Prospecto</option>
+            <option value="En Seguimiento">En Seguimiento</option>
+          </select>
+          <select id="filterCredito" aria-label="Filtrar por condición">
+            <option value="todos">Crédito: Todos</option>
+            <option value="Aprobado">Crédito Aprobado</option>
+            <option value="Contado">Solo Contado</option>
+          </select>
+        </div>
+
+        <!-- Lista estilo boceto: [ Nombre Cliente ........ Historial v ] -->
+        <div class="client-sketch-list" id="contactosList">
+          <!-- Renderizado dinámico -->
+        </div>
+      </section>
+
+      <!-- Vendedor 2: Verificación Pre-Venta (Crédito y Stock) -->
+      <section id="vendedor-verificacion" class="tab-panel" data-role-panel="vendedor">
+        <div class="panel-header">
+          <div>
+            <h2>Verificación Pre-Venta</h2>
+            <p class="subtitle">Valida línea de crédito y disponibilidad física antes de concretar.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>1. Seleccionar Cliente y Producto</h3>
+            <div class="form-group">
+              <label for="verifCliente">Cliente</label>
+              <select id="verifCliente"></select>
+            </div>
+            <div class="form-group">
+              <label for="verifProducto">Producto</label>
+              <select id="verifProducto"></select>
+            </div>
+            <div class="form-group">
+              <label for="verifCantidad">Cantidad solicitada</label>
+              <input type="number" id="verifCantidad" value="10" min="1" />
+            </div>
+            <button class="btn btn-accent full-width" onclick="ejecutarVerificacion()">Verificar Condiciones</button>
+          </div>
+
+          <div class="card" id="resultadoVerificacion">
+            <h3>2. Diagnóstico en Tiempo Real</h3>
+            <p class="muted">Selecciona los parámetros y presiona verificar para validar stock y crédito.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Vendedor 3: Entorno de Uso (Diseño Inclusivo / Flexibilidad) -->
+      <section id="vendedor-entorno" class="tab-panel" data-role-panel="vendedor">
+        <div class="panel-header">
+          <div>
+            <h2>Entorno de Uso del Vendedor</h2>
+            <p class="subtitle">Adapta la interfaz a tu contexto físico y ritmo de trabajo.</p>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card env-card" data-env="transito">
+            <div class="env-icon">🚶</div>
+            <h3>En Tránsito / Ruta</h3>
+            <p>Botones amplios, tipografía escalada y acciones de un solo toque para uso en movimiento.</p>
+            <button class="btn btn-outline full-width" onclick="cambiarEntorno('transito')">Activar Modo Ruta</button>
+          </div>
+
+          <div class="card env-card" data-env="local">
+            <div class="env-icon">☀️</div>
+            <h3>Local / Luz Cambiante</h3>
+            <p>Alto contraste visual, bordes reforzados y alertas claras para ambientes ruidosos o con reflejos.</p>
+            <button class="btn btn-outline full-width" onclick="cambiarEntorno('local')">Activar Alto Contraste</button>
+          </div>
+
+          <div class="card env-card" data-env="detalle">
+            <div class="env-icon">🔍</div>
+            <h3>Revisión Pausada</h3>
+            <p>Despliega desgloses completos, confirmaciones dobles y notas extendidas antes de actuar.</p>
+            <button class="btn btn-outline full-width" onclick="cambiarEntorno('detalle')">Activar Modo Detalle</button>
+          </div>
+        </div>
+
+        <div class="card mt-1">
+          <div class="flex-between">
+            <span>Restaurar visualización estándar equilibrada</span>
+            <button class="btn btn-ghost" onclick="cambiarEntorno('default')">Restaurar Estándar</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Vendedor 4: Registro Rápido de Pedido -->
+      <section id="vendedor-pedidos" class="tab-panel" data-role-panel="vendedor">
+        <div class="panel-header">
+          <div>
+            <h2>Cierre de Venta Rápido</h2>
+            <p class="subtitle">Cotizaciones formales emitidas con acuse de recibo.</p>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Pedidos Recientes Emitidos</h3>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Cliente</th>
+                  <th>Monto</th>
+                  <th>Estado</th>
+                  <th>Acuse Cliente</th>
+                </tr>
+              </thead>
+              <tbody id="tablaPedidosVendedor"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- =========================================================
+           SEGMENTO 2: CLIENTE (4 APARTADOS - CON BOCETO BANDEJA)
+           ========================================================= -->
+
+      <!-- Cliente 1: Bandeja de Entrada (Según Boceto Pantalla 2) -->
+      <section id="cliente-bandeja" class="tab-panel" data-role-panel="cliente">
+        <div class="inbox-sketch-header">
+          <h2 class="inbox-title">BANDEJA DE ENTRADA</h2>
+
+          <!-- Barra de búsqueda con lupa -->
+          <div class="search-input-wrap inbox-search">
+            <input type="search" id="searchBandeja" placeholder="Buscar mensajes, cotizaciones o tarifas..." aria-label="Buscar en bandeja" />
+            <span class="search-icon">🔍</span>
+          </div>
+
+          <!-- Fila de filtros: [Vendedores] [Contactos] ........ FECHA ≡ -->
+          <div class="inbox-subbar">
+            <div class="pill-group" role="group" aria-label="Filtrar remitente">
+              <button class="pill-btn active" data-sender="vendedores" onclick="filtrarBandejaRemitente('vendedores', this)">Vendedores</button>
+              <button class="pill-btn" data-sender="contactos" onclick="filtrarBandejaRemitente('contactos', this)">Contactos</button>
+            </div>
+
+            <button class="sort-btn" id="btnOrdenFecha" onclick="alternarOrdenFecha()">
+              FECHA <span class="sort-icon">≡</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bloques horizontales de mensajes -->
+        <div id="bandejaMensajesList" class="inbox-blocks-list">
+          <!-- Renderizado dinámico -->
+        </div>
+      </section>
+
+      <!-- Cliente 2: Catálogo y Precios Actualizados -->
+      <section id="cliente-catalogo" class="tab-panel" data-role-panel="cliente">
+        <div class="panel-header">
+          <div>
+            <h2>Catálogo y Precios Vigentes</h2>
+            <p class="subtitle">Tarifas actualizadas en tiempo real según tu acuerdo comercial.</p>
+          </div>
+          <span class="badge badge-accent">Tarifa Preferencial Activa</span>
+        </div>
+
+        <div class="grid-3" id="clienteCatalogoGrid">
+          <!-- Renderizado dinámico -->
+        </div>
+      </section>
+
+      <!-- Cliente 3: Mis Órdenes (Control, Libertad, Corregir y Revertir) -->
+      <section id="cliente-decisiones" class="tab-panel" data-role-panel="cliente">
+        <div class="panel-header">
+          <div>
+            <h2>Gestión de Mis Órdenes</h2>
+            <p class="subtitle">Tienes el control total: modifica cantidades, pausa o revierte acciones.</p>
+          </div>
+        </div>
+
+        <div id="clientePedidosList" class="stack-list">
+          <!-- Renderizado dinámico -->
+        </div>
+      </section>
+
+      <!-- Cliente 4: Ajustes y Avisos de Recepción (Icono Engranaje en barra inferior) -->
+      <section id="cliente-ajustes" class="tab-panel" data-role-panel="cliente">
+        <div class="panel-header">
+          <div>
+            <h2>Ajustes y Avisos de Recepción</h2>
+            <p class="subtitle">Configura tus notificaciones y verifica el historial de confirmación de entrega.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Preferencias de Notificación</h3>
+            <div class="form-group flex-between" style="margin-top: 12px;">
+              <span>Acuse automático de lectura de tarifas</span>
+              <input type="checkbox" checked style="width: 20px; min-height: 20px;" />
+            </div>
+            <div class="form-group flex-between">
+              <span>Alertas de cambios de precio por WhatsApp</span>
+              <input type="checkbox" checked style="width: 20px; min-height: 20px;" />
+            </div>
+            <button class="btn btn-accent full-width" onclick="mostrarToast('Preferencias guardadas')">Guardar Ajustes</button>
+          </div>
+
+          <div class="card">
+            <h3>Avisos Verificados</h3>
+            <div id="listaAvisosCliente" class="stack-list" style="margin-top: 10px;">
+              <!-- Renderizado dinámico -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- =========================================================
+           SEGMENTO 3: PERSONAL OPERATIVO (4 APARTADOS)
+           ========================================================= -->
+
+      <!-- Operativo 1: Registro Simplificado de Clientes y Contactos -->
+      <section id="operativo-registro" class="tab-panel" data-role-panel="operativo">
+        <div class="panel-header">
+          <div>
+            <h2>Alta Rápida de Clientes y Contactos</h2>
+            <p class="subtitle">Formaliza prospectos informales en segundos con validación automática.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <form id="formNuevoContacto" class="card">
+            <h3>Nuevo Registro</h3>
+            <div class="form-group">
+              <label for="opNombre">Nombre / Razón Social *</label>
+              <input type="text" id="opNombre" required placeholder="Ej. Bodega San Martín" />
+            </div>
+            <div class="form-group">
+              <label for="opTelefono">Teléfono / WhatsApp *</label>
+              <input type="tel" id="opTelefono" required placeholder="Ej. 987 654 321" />
+            </div>
+            <div class="form-group">
+              <label for="opEstado">Clasificación Inicial</label>
+              <select id="opEstado">
+                <option value="Contacto Prospecto">Contacto Prospecto</option>
+                <option value="Cliente Activo">Cliente Activo</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="opCredito">Línea de Crédito Asignada ($)</label>
+              <input type="number" id="opCredito" value="500" min="0" step="50" />
+            </div>
+            <button type="submit" class="btn btn-accent full-width">Guardar y Sincronizar</button>
+          </form>
+
+          <div class="card">
+            <h3>Últimos Registros Formalizados</h3>
+            <ul id="listaUltimosRegistros" class="simple-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Operativo 2: Evaluación de Tiempos, Costos y Condiciones Reales -->
+      <section id="operativo-evaluacion" class="tab-panel" data-role-panel="operativo">
+        <div class="panel-header">
+          <div>
+            <h2>Evaluación Operativa y Costos</h2>
+            <p class="subtitle">Analiza tiempos de atención, costos logísticos y riesgo real por cliente.</p>
+          </div>
+        </div>
+
+        <div class="grid-3 mb-1">
+          <div class="card metric-card">
+            <span class="metric-label">Tiempo Promedio Cierre</span>
+            <strong class="metric-value">14 min</strong>
+            <span class="badge badge-success">-22% vs informal</span>
+          </div>
+          <div class="card metric-card">
+            <span class="metric-label">Costo Operativo / Pedido</span>
+            <strong class="metric-value">$4.20</strong>
+            <span class="badge badge-navy">Dentro de meta</span>
+          </div>
+          <div class="card metric-card">
+            <span class="metric-label">Tasa de Morosidad</span>
+            <strong class="metric-value">3.8%</strong>
+            <span class="badge badge-accent">2 alertas activas</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Matriz de Condiciones Reales del Cliente</h3>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Cliente</th>
+                  <th>Tiempo Entrega</th>
+                  <th>Costo Logístico</th>
+                  <th>Línea Real</th>
+                  <th>Estado Riesgo</th>
+                </tr>
+              </thead>
+              <tbody id="tablaEvaluacionOperativa"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Operativo 3: Apoyo Digital a Vendedores -->
+      <section id="operativo-apoyo" class="tab-panel" data-role-panel="operativo">
+        <div class="panel-header">
+          <div>
+            <h2>Mesa de Apoyo Digital a Vendedores</h2>
+            <p class="subtitle">Resuelve bloqueos de stock, actualiza tarifas y asiste en campo.</p>
+          </div>
+        </div>
+
+        <div id="ticketsApoyoList" class="stack-list">
+          <!-- Renderizado dinámico -->
+        </div>
+      </section>
+
+      <!-- Operativo 4: Control de Inventario y Catálogo Maestro -->
+      <section id="operativo-inventario" class="tab-panel" data-role-panel="operativo">
+        <div class="panel-header">
+          <div>
+            <h2>Control de Stock y Tarifas Base</h2>
+            <p class="subtitle">Actualiza disponibilidad para evitar quiebres en ventas de campo.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Producto</th>
+                  <th>Precio Unit.</th>
+                  <th>Stock Disponible</th>
+                  <th>Acción Rápida</th>
+                </tr>
+              </thead>
+              <tbody id="tablaInventarioOperativo"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Toast / Barra Flotante de Retroalimentación y Deshacer -->
+  <div id="toastBanner" class="toast hidden" role="status" aria-live="polite">
+    <span id="toastMessage">Acción realizada</span>
+    <button id="toastUndoBtn" class="btn-undo hidden" onclick="deshacerUltimaAccion()">Deshacer</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
